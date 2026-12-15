@@ -117,6 +117,15 @@ const $=id=>document.getElementById(id);
 const imageCache={};
 let selectedIndex=-1, moveOffset=null;
 const eitaaApp=window.Eitaa?.WebApp||null;
+ const eitaaInitData = eitaaApp?.initData || "";
+
+if (eitaaApp && eitaaInitData) {
+  console.log("ANDISHA_EITAA_INITDATA: RECEIVED");
+} else if (eitaaApp) {
+  console.log("ANDISHA_EITAA_INITDATA: EMPTY");
+} else {
+  console.log("ANDISHA_EITAA_INITDATA: SDK_NOT_FOUND");
+}
 let tool='pen',color='#183d75',size=4,drawing=false,start=null,current=null,items=[],history=[],future=[],pages=[{items:[],bg:'white'}],page=0,bg='white',timerId=null,watchStart=0,watchId=null;
 const names={pen:'قلم',highlighter:'هایلایتر',laser:'لیزر',eraser:'پاک‌کن',select:'انتخاب',line:'خط',rect:'مستطیل',circle:'دایره',triangle:'مثلث',text:'متن'};
 function toast(s){let t=$('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1900)}
