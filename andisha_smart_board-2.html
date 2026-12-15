@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#14284b">
+<meta name="author" content="زهرا صفری‌پور | zahra.safaripour">
+<title>تخته هوشمند اندیشا</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap');
+:root{--navy:#14284b;--blue:#2456a6;--gold:#e5b94f;--paper:#fff;--ink:#17243a;--line:#dce4ef}
+*{box-sizing:border-box}body{margin:0;background:#edf2f8;color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif}
+header{background:linear-gradient(110deg,#10213f,#244f91);color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.brand{font-weight:800;font-size:18px}.brand small{display:block;color:#e8c96e;font-size:11px;font-weight:500}
+.top-actions{display:flex;gap:6px;flex-wrap:wrap}
+button,.toolbtn,select,input{font:inherit}
+button{border:1px solid #d5deea;background:#fff;color:#203553;border-radius:10px;padding:8px 11px;cursor:pointer;font-size:13px}
+button:active{transform:scale(.97)}button.primary{background:var(--gold);border-color:var(--gold);font-weight:700;color:#17243a}
+button.dark{background:#1b3765;color:#fff;border-color:#41618e}
+.app{max-width:1500px;margin:auto;padding:10px}
+.toolbar{display:flex;gap:7px;overflow-x:auto;padding:8px;background:#fff;border:1px solid var(--line);border-radius:14px;scrollbar-width:thin}
+.toolgroup{display:flex;align-items:center;gap:5px;padding-left:8px;border-left:1px solid var(--line);white-space:nowrap}
+.toolgroup:last-child{border:0}.toolbtn{min-width:42px;padding:7px 9px;border-radius:9px;background:#f6f8fc;border:1px solid #e0e7f0;color:#253b5b;font-size:12px}
+.toolbtn.active{background:#e5eefc;border:2px solid #3569b5;color:#153e7c;font-weight:800}
+.workspace{display:grid;grid-template-columns:245px minmax(0,1fr);gap:10px;margin-top:10px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;height:max-content}
+.panel h3{margin:0 0 10px;color:#1c427c;font-size:14px}
+.panel details{border-top:1px solid #edf0f5;padding:8px 0}
+.panel summary{font-weight:700;font-size:13px;cursor:pointer;color:#344b6b}
+.panel .items{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.panel button{font-size:12px;padding:7px}
+.canvas-area{min-width:0;background:#dfe7f1;border-radius:14px;padding:8px;border:1px solid #cbd6e4}
+.canvas-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:3px 2px 9px}
+.canvas-head strong{font-size:13px;color:#253d60}
+.stage{position:relative;background:#fff;border-radius:10px;overflow:hidden;touch-action:none;box-shadow:0 3px 12px #20385818;min-height:360px}
+canvas{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair}
+.statusbar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 3px 0;font-size:11px;color:#52647d}
+input[type=color]{width:34px;height:32px;border:0;padding:0;background:none}
+input[type=range]{width:90px;vertical-align:middle}
+select{border:1px solid #d5deea;border-radius:8px;padding:6px;background:white;color:#243b5a}
+.pagebar{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:9px}
+.pagebar span{font-size:12px;font-weight:700;color:#314968}
+.modal{position:fixed;inset:0;background:#08172e88;display:none;align-items:center;justify-content:center;padding:15px;z-index:10}
+.modal.show{display:flex}.modalbox{background:#fff;border-radius:16px;padding:18px;width:min(440px,100%);max-height:85vh;overflow:auto}
+.modalbox h3{margin:0 0 12px;color:#1d447e}.modalbox input,.modalbox textarea{width:100%;padding:10px;border:1px solid #ccd7e5;border-radius:9px;margin:6px 0}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+#toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#17345e;color:white;padding:9px 15px;border-radius:20px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:20}
+#toast.show{opacity:1}
+@media(max-width:760px){.workspace{grid-template-columns:1fr}.panel{order:2}.canvas-area{order:1}.panel{padding:9px}.panel details{display:inline-block;width:49%;vertical-align:top}.brand{font-size:16px}.top-actions button{padding:7px;font-size:11px}.stage{min-height:300px}}
+@media print{header,.toolbar,.panel,.canvas-head,.statusbar,.pagebar{display:none!important}.app,.workspace,.canvas-area{padding:0;margin:0;border:0}.workspace{display:block}.stage{box-shadow:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand">✦ تخته هوشمند اندیشا <small>آکادمی اندیشا | فناوری در خدمت آموزش</small></div>
+ <div class="top-actions">
+  <button class="dark" id="helpBtn">راهنما</button><button class="dark" id="fullBtn">تمام‌صفحه</button><button class="primary" id="saveProject">ذخیره پروژه</button>
+ </div>
+</header>
+<div class="app">
+ <div class="toolbar" id="toolbar">
+  <div class="toolgroup">
+   <button class="toolbtn active" data-tool="pen">✎ قلم</button><button class="toolbtn" data-tool="highlighter">🖍 هایلایتر</button><button class="toolbtn" data-tool="laser">✧ لیزر</button><button class="toolbtn" data-tool="eraser">پاک‌کن</button>
+  </div>
+  <div class="toolgroup">
+   <button class="toolbtn" data-tool="select">انتخاب</button><button class="toolbtn" data-tool="line">خط</button><button class="toolbtn" data-tool="rect">مستطیل</button><button class="toolbtn" data-tool="circle">دایره</button><button class="toolbtn" data-tool="triangle">مثلث</button><button class="toolbtn" data-tool="text">متن</button>
+  </div>
+  <div class="toolgroup">
+   <label title="رنگ"><input id="color" type="color" value="#183d75"></label>
+   <label style="font-size:11px">ضخامت <input id="size" type="range" min="1" max="24" value="4"></label>
+  </div>
+  <div class="toolgroup">
+   <button id="undo">↶ برگشت</button><button id="redo">↷ جلو</button><button id="clear">پاک‌کردن صفحه</button>
+  </div>
+ </div>
+ <div class="workspace">
+  <aside class="panel">
+   <h3>جعبه ابزار آموزشی</h3>
+   <details open><summary>📐 شکل‌ها و هندسه</summary><div class="items">
+    <button data-stamp="square">مربع</button><button data-stamp="circle">دایره</button><button data-stamp="triangle">مثلث</button><button data-stamp="hex">شش‌ضلعی</button><button data-stamp="protractor">نقاله ساده</button><button data-stamp="ruler">خط‌کش</button>
+   </div></details>
+   <details open><summary>🔢 ابزارهای ریاضی</summary><div class="items">
+    <button id="numberLine">محور اعداد</button><button id="hundred">جدول صدتایی</button><button id="placeValue">ارزش مکانی</button><button id="fraction">نوار کسر</button><button id="cuisenaire">میله‌های عددی</button><button id="dice">تاس</button><button id="chart">نمودار ستونی</button>
+   </div></details>
+   <details><summary>⏰ ابزارهای کلاس</summary><div class="items">
+    <button id="clock">ساعت آموزشی</button><button id="timer">تایمر ۱ دقیقه</button><button id="stopwatch">کرنومتر</button><button id="random">انتخاب تصادفی</button><button id="score">امتیاز گروه‌ها</button>
+   </div></details>
+   <details><summary>🗂 فایل و زمینه</summary><div class="items">
+    <button id="addImage">افزودن تصویر</button><button id="bgGrid">زمینه شطرنجی</button><button id="bgDots">زمینه نقطه‌ای</button><button id="bgLines">زمینه خط‌دار</button><button id="bgWhite">زمینه سفید</button><button id="exportPNG">خروجی تصویر</button><button id="print">چاپ / PDF</button><button id="openProject">بازکردن پروژه</button>
+   </div></details>
+   <details><summary>📄 مدیریت صفحه‌ها</summary><div class="items">
+    <button id="newPage">صفحه جدید</button><button id="duplicate">تکثیر صفحه</button><button id="deletePage">حذف صفحه</button>
+   </div></details>
+   <input type="file" id="imageInput" accept="image/*" hidden>
+   <input type="file" id="projectInput" accept=".json,application/json" hidden>
+  </aside>
+  <main class="canvas-area">
+   <div class="canvas-head"><strong id="pageTitle">صفحه ۱ | آماده تدریس</strong><span>رنگ: <b id="colorName">آبی</b></span></div>
+   <div class="stage"><canvas id="board" width="1200" height="760"></canvas></div>
+   <div class="statusbar"><span id="toolStatus">ابزار فعال: قلم</span><span>برای رسم، انگشت یا قلم را روی تخته بکشید.</span></div>
+   <div class="pagebar"><button id="prevPage">صفحه قبل</button><span id="pageCount">۱ از ۱</span><button id="nextPage">صفحه بعد</button></div>
+  </main>
+ </div>
+</div>
+<footer style="text-align:center;padding:15px 8px 22px;color:#52647d;font-size:12px;line-height:2">
+  <strong style="color:#183d75">آکادمی اندیشا</strong> | فناوری در خدمت آموزش<br>
+  طراحی و توسعه: <strong style="color:#183d75">زهرا صفری‌پور</strong><br>
+  <span dir="ltr" style="color:#b18a2e;font-weight:700">zahra.safaripour</span>
+</footer>
+<div class="modal" id="modal"><div class="modalbox"><h3 id="modalTitle">پیام</h3><div id="modalBody"></div><div class="modal-actions"><button id="modalCancel">بستن</button><button class="primary" id="modalOk">تأیید</button></div></div></div>
+<div id="toast"></div>
+<script src="https://developer.eitaa.com/eitaa-web-app.js"></script>
+<script>
+(()=>{
+const canvas=document.getElementById('board'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+const imageCache={};
+let selectedIndex=-1, moveOffset=null;
+const eitaaApp=window.Eitaa?.WebApp||null;
+let tool='pen',color='#183d75',size=4,drawing=false,start=null,current=null,items=[],history=[],future=[],pages=[{items:[],bg:'white'}],page=0,bg='white',timerId=null,watchStart=0,watchId=null;
+const names={pen:'قلم',highlighter:'هایلایتر',laser:'لیزر',eraser:'پاک‌کن',select:'انتخاب',line:'خط',rect:'مستطیل',circle:'دایره',triangle:'مثلث',text:'متن'};
+function toast(s){let t=$('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1900)}
+function snapshot(){history.push(JSON.stringify(items));if(history.length>60)history.shift();future=[]}
+function savePage(){pages[page]={items:JSON.parse(JSON.stringify(items)),bg}}
+function loadPage(){let p=pages[page]||{items:[],bg:'white'};items=JSON.parse(JSON.stringify(p.items));bg=p.bg;render();updatePages()}
+function syncEitaaBackButton(){
+ if(!eitaaApp?.BackButton)return;
+ const modalOpen=$('modal')?.classList.contains('show');
+ if(page>0||modalOpen)eitaaApp.BackButton.show();else eitaaApp.BackButton.hide();
+}
+function updatePages(){$('pageCount').textContent=`${page+1} از ${pages.length}`;$('pageTitle').textContent=`صفحه ${page+1} | ${['آماده تدریس','تمرین کلاسی','فعالیت گروهی'][page%3]}`;syncEitaaBackButton()}
+if(eitaaApp){
+ try{eitaaApp.ready()}catch(e){}
+ if(eitaaApp.BackButton?.onClick){eitaaApp.BackButton.onClick(()=>{
+  if($('modal').classList.contains('show')){$('modal').classList.remove('show');syncEitaaBackButton();return}
+  if(page>0){savePage();page--;loadPage();return}
+  if(typeof eitaaApp.close==='function')eitaaApp.close();
+ })}
+}
+function setTool(t){tool=t;document.querySelectorAll('[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));$('toolStatus').textContent='ابزار فعال: '+(names[t]||t)}
+function drawItem(c,it){
+ if(it.type==='image'){
+  let im=imageCache[it.src];
+  if(!im){im=new Image();imageCache[it.src]=im;im.onload=()=>render();im.src=it.src}
+  if(im.complete&&im.naturalWidth)c.drawImage(im,it.x,it.y,it.w,it.h);
+  return
+ }
+ c.save();c.lineWidth=it.size||4;c.strokeStyle=it.color||'#183d75';c.fillStyle=it.fill||'transparent';c.lineCap='round';c.lineJoin='round';
+ if(it.type==='path'){c.globalAlpha=it.alpha||1;c.beginPath();it.points.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke()}
+ if(it.type==='line'){c.beginPath();c.moveTo(it.x1,it.y1);c.lineTo(it.x2,it.y2);c.stroke()}
+ if(it.type==='rect'){c.strokeRect(it.x,it.y,it.w,it.h);if(it.fill)c.fillRect(it.x,it.y,it.w,it.h)}
+ if(it.type==='circle'){c.beginPath();c.ellipse(it.x+it.w/2,it.y+it.h/2,Math.abs(it.w/2),Math.abs(it.h/2),0,0,Math.PI*2);c.stroke()}
+ if(it.type==='triangle'){c.beginPath();c.moveTo(it.x+it.w/2,it.y);c.lineTo(it.x+it.w,it.y+it.h);c.lineTo(it.x,it.y+it.h);c.closePath();c.stroke()}
+ if(it.type==='text'){c.font=`${it.weight||600} ${it.fontSize||32}px Vazirmatn, Tahoma`;c.fillStyle=it.color;c.textAlign='right';c.direction='rtl';c.fillText(it.text,it.x,it.y)}
+ if(it.type==='stamp'){
+  c.font=`${it.fontSize||30}px Vazirmatn,Tahoma`;c.textAlign='center';c.textBaseline='middle';
+  if(it.kind==='square')c.strokeRect(it.x-55,it.y-55,110,110);
+  if(it.kind==='circle'){c.beginPath();c.arc(it.x,it.y,55,0,Math.PI*2);c.stroke()}
+  if(it.kind==='triangle'){c.beginPath();c.moveTo(it.x,it.y-60);c.lineTo(it.x+60,it.y+50);c.lineTo(it.x-60,it.y+50);c.closePath();c.stroke()}
+  if(it.kind==='hex'){c.beginPath();for(let i=0;i<6;i++){let a=Math.PI*i/3-Math.PI/6,x=it.x+58*Math.cos(a),y=it.y+58*Math.sin(a);i?c.lineTo(x,y):c.moveTo(x,y)}c.closePath();c.stroke()}
+  if(it.kind==='ruler'){c.strokeRect(it.x-180,it.y-28,360,56);for(let i=0;i<=18;i++){let x=it.x-180+i*20;c.beginPath();c.moveTo(x,it.y-28);c.lineTo(x,it.y+(i%2?0:15));c.stroke()}c.fillText('خط‌کش آموزشی',it.x,it.y+5)}
+  if(it.kind==='protractor'){c.beginPath();c.arc(it.x,it.y+35,95,Math.PI,0);c.lineTo(it.x-95,it.y+35);c.stroke();for(let i=0;i<=18;i++){let a=Math.PI-i*Math.PI/18;c.beginPath();c.moveTo(it.x+95*Math.cos(a),it.y+35-95*Math.sin(a));c.lineTo(it.x+ (i%3?85:78)*Math.cos(a),it.y+35-(i%3?85:78)*Math.sin(a));c.stroke()}}
+ }
+ c.restore()
+}
+function render(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+ if(bg==='grid'||bg==='dots'||bg==='lines'){ctx.save();ctx.strokeStyle='#dce5f0';ctx.fillStyle='#aebed2';ctx.lineWidth=1;
+  for(let x=0;x<1200;x+=30)for(let y=0;y<760;y+=30){if(bg==='grid'){ctx.strokeRect(x,y,30,30)}else if(bg==='dots'){ctx.beginPath();ctx.arc(x,y,1.3,0,7);ctx.fill()}else if(y%30===0){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(1200,y);ctx.stroke()}}
+  ctx.restore()}
+ items.forEach(it=>drawItem(ctx,it))
+}
+function pos(e){let r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+
+function hitTest(p){
+ for(let i=items.length-1;i>=0;i--){
+  const it=items[i]; let x=it.x||0,y=it.y||0,w=it.w||0,h=it.h||0;
+  if(it.type==='text'&&p.x>x-220&&p.x<x+30&&p.y>y-55&&p.y<y+12)return i;
+  if(it.type==='image'&&p.x>=x&&p.x<=x+w&&p.y>=y&&p.y<=y+h)return i;
+  if(['rect','circle','triangle'].includes(it.type)&&p.x>=x-12&&p.x<=x+w+12&&p.y>=y-12&&p.y<=y+h+12)return i;
+  if(it.type==='stamp'&&Math.hypot(p.x-it.x,p.y-it.y)<100)return i;
+  if(it.type==='line'&&Math.hypot(p.x-(it.x1+it.x2)/2,p.y-(it.y1+it.y2)/2)<35)return i;
+  if(it.type==='path'&&it.points.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<20))return i;
+ }
+ return -1
+}
+function translateItem(it,dx,dy){
+ if(it.type==='text'||it.type==='image'||it.type==='stamp'){it.x+=dx;it.y+=dy}
+ else if(it.type==='line'){it.x1+=dx;it.x2+=dx;it.y1+=dy;it.y2+=dy}
+ else if(it.type==='path'){it.points.forEach(q=>{q.x+=dx;q.y+=dy})}
+ else {it.x+=dx;it.y+=dy}
+}
+canvas.addEventListener('pointerdown',e=>{
+ e.preventDefault();canvas.setPointerCapture(e.pointerId);let p=pos(e);start=p;current=p;
+ if(tool==='text'){showModal('افزودن متن','<input id="textValue" placeholder="متن مورد نظر را بنویسید"><input id="textSize" type="number" value="32" min="12" max="100">',()=>{let v=$('textValue').value;if(v){snapshot();items.push({type:'text',x:p.x,y:p.y,text:v,fontSize:+$('textSize').value||32,color});render();savePage()}});return}
+ if(tool==='select'){
+  selectedIndex=hitTest(p);
+  if(selectedIndex>=0){snapshot();let it=items[selectedIndex];moveOffset={x:p.x,y:p.y};drawing=true;toast('شیء انتخاب شد؛ برای جابه‌جایی بکشید')}
+  else toast('برای جابه‌جایی، روی یک شیء بزنید');
+  return
+ }
+ if(tool==='eraser'){snapshot();let idx=items.findLastIndex(it=>it.type==='path'&&it.points.some(q=>Math.hypot(q.x-p.x,q.y-p.y)<28));if(idx>=0){items.splice(idx,1);render();savePage()}return}
+ if(tool==='pen'||tool==='highlighter'||tool==='laser'){snapshot();drawing=true;items.push({type:'path',points:[p],color,size:tool==='highlighter'?size*4:size,alpha:tool==='highlighter'?.25:1});}
+ else if(['line','rect','circle','triangle'].includes(tool)){snapshot();drawing=true}
+});
+canvas.addEventListener('pointermove',e=>{if(!drawing)return;let p=pos(e);current=p;
+ if(tool==='select'&&selectedIndex>=0){let it=items[selectedIndex],dx=p.x-moveOffset.x,dy=p.y-moveOffset.y;translateItem(it,dx,dy);moveOffset=p;render();return}
+ if(tool==='pen'||tool==='highlighter'||tool==='laser'){items[items.length-1].points.push(p);render();if(tool==='laser'){ctx.save();ctx.shadowColor=color;ctx.shadowBlur=18;drawItem(ctx,items[items.length-1]);ctx.restore()}}else{render();drawItem(ctx,{type:tool,x:Math.min(start.x,p.x),y:Math.min(start.y,p.y),w:Math.abs(p.x-start.x),h:Math.abs(p.y-start.y),x1:start.x,y1:start.y,x2:p.x,y2:p.y,color,size})}});
+function finish(){if(!drawing)return;drawing=false;if(tool==='select'){savePage();selectedIndex=-1;moveOffset=null;return}if(['line','rect','circle','triangle'].includes(tool)){let p=current||start;items.push({type:tool,x:Math.min(start.x,p.x),y:Math.min(start.y,p.y),w:Math.abs(p.x-start.x),h:Math.abs(p.y-start.y),x1:start.x,y1:start.y,x2:p.x,y2:p.y,color,size})}render();savePage()}
+canvas.addEventListener('pointerup',finish);canvas.addEventListener('pointercancel',finish);
+document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+$('color').oninput=e=>{color=e.target.value;$('colorName').textContent=color.toUpperCase()};
+$('size').oninput=e=>size=+e.target.value;
+$('undo').onclick=()=>{if(history.length){future.push(JSON.stringify(items));items=JSON.parse(history.pop());render();savePage()}};
+$('redo').onclick=()=>{if(future.length){history.push(JSON.stringify(items));items=JSON.parse(future.pop());render();savePage()}};
+$('clear').onclick=()=>{if(confirm('تمام محتوای این صفحه پاک شود؟')){snapshot();items=[];render();savePage()}};
+function add(it){snapshot();items.push(it);render();savePage()}
+document.querySelectorAll('[data-stamp]').forEach(b=>b.onclick=()=>{add({type:'stamp',kind:b.dataset.stamp,x:600,y:350,color,size,fontSize:30})});
+$('numberLine').onclick=()=>{add({type:'line',x1:120,y1:380,x2:1080,y2:380,color,size:3});for(let i=0;i<=10;i++){let x=120+i*96;add({type:'line',x1:x,y1:365,x2:x,y2:395,color,size:2});add({type:'text',x:x+10,y:430,text:String(i),fontSize:24,color})}};
+$('hundred').onclick=()=>{snapshot();for(let i=0;i<100;i++){let x=230+(i%10)*75,y=100+Math.floor(i/10)*55;items.push({type:'rect',x,y,w:65,h:45,color:'#5376a8',size:1});items.push({type:'text',x:x+48,y:y+30,text:String(i+1),fontSize:18,color:'#203b63'})}render();savePage()};
+$('placeValue').onclick=()=>showModal('ارزش مکانی','<label>عدد (۱ تا ۹۹۹)</label><input id="pv" type="number" min="1" max="999" value="۳۴۵">',()=>{let n=Math.max(1,Math.min(999,+$('pv').value||1)),h=Math.floor(n/100),t=Math.floor(n/10)%10,o=n%10;add({type:'text',x:950,y:170,text:`${n} = ${h} صدتایی + ${t} ده‌تایی + ${o} یکی`,fontSize:34,color})});
+$('fraction').onclick=()=>showModal('ساخت نوار کسر','<label>مخرج کسر</label><input id="den" type="number" min="2" max="12" value="4"><label>صورت کسر</label><input id="num" type="number" min="0" max="12" value="1">',()=>{let d=Math.max(2,Math.min(12,+$('den').value||4)),n=Math.max(0,Math.min(d,+$('num').value||0));snapshot();let x=260,y=300,w=680/d;for(let i=0;i<d;i++){items.push({type:'rect',x:x+i*w,y,w,h:95,color:'#2b5794',size:2,fill:i<n?'#e7bd53':null});items.push({type:'text',x:x+i*w+w/2+12,y:y+60,text:String(i+1),fontSize:20,color:'#213b60'})}items.push({type:'text',x:940,y:250,text:`${n}/${d}`,fontSize:38,color});render();savePage()});
+$('cuisenaire').onclick=()=>{snapshot();let vals=[1,2,3,4,5,6,7,8,9,10],cols=['#fff','#e34c4c','#65a65b','#b84caa','#e6c94b','#58a9d8','#7d61b6','#8b5a36','#aaa','#333'];vals.forEach((v,i)=>{let x=160+i*95,y=300;items.push({type:'rect',x,y,w:v*22,h:42,color:'#35445b',size:1,fill:cols[i]});items.push({type:'text',x:x+v*22+5,y:y+30,text:String(v),fontSize:18,color:'#18345c'})});render();savePage()};
+$('dice').onclick=()=>add({type:'text',x:600,y:380,text:'🎲 '+(1+Math.floor(Math.random()*6)),fontSize:70,color});
+$('chart').onclick=()=>showModal('نمودار ستونی','<label>عددها را با فاصله بنویسید</label><input id="chartVals" value="۳ ۵ ۲ ۷ ۴">',()=>{let a=$('chartVals').value.trim().split(/\s+/).map(x=>+x).filter(x=>Number.isFinite(x)&&x>=0).slice(0,8);snapshot();a.forEach((v,i)=>{let x=260+i*85,h=Math.min(300,v*35);items.push({type:'rect',x,y:600-h,w:55,h,color:'#28599b',fill:'#e5bd58'});items.push({type:'text',x:x+42,y:635,text:String(v),fontSize:20,color})});render();savePage()});
+$('clock').onclick=()=>{let d=new Date();add({type:'text',x:600,y:350,text:'🕒 '+d.toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}),fontSize:60,color})};
+$('timer').onclick=()=>{clearInterval(timerId);let sec=60;toast('تایمر یک دقیقه‌ای شروع شد');timerId=setInterval(()=>{sec--;toast('زمان باقی‌مانده: '+sec+' ثانیه');if(sec<=0){clearInterval(timerId);alert('زمان به پایان رسید!')}},1000)};
+$('stopwatch').onclick=()=>{if(watchId){clearInterval(watchId);watchId=null;toast('کرنومتر متوقف شد')}else{watchStart=Date.now();watchId=setInterval(()=>toast('کرنومتر: '+Math.floor((Date.now()-watchStart)/1000)+' ثانیه'),1000);toast('کرنومتر شروع شد')}};
+$('random').onclick=()=>{let v=prompt('نام‌ها را با ویرگول جدا کنید','آوا، اندی، سارا، علی');if(v){let a=v.split(/[،,]/).map(s=>s.trim()).filter(Boolean);if(a.length)add({type:'text',x:600,y:360,text:'🎯 '+a[Math.floor(Math.random()*a.length)],fontSize:54,color})}};
+$('score').onclick=()=>showModal('امتیاز گروه‌ها','<input id="team1" value="گروه آبی"><input id="score1" type="number" value="0"><input id="team2" value="گروه طلایی"><input id="score2" type="number" value="0">',()=>add({type:'text',x:600,y:300,text:`${$('team1').value}: ${$('score1').value}     |     ${$('team2').value}: ${$('score2').value}`,fontSize:30,color}));
+$('bgGrid').onclick=()=>changeBg('grid');$('bgDots').onclick=()=>changeBg('dots');$('bgLines').onclick=()=>changeBg('lines');$('bgWhite').onclick=()=>changeBg('white');
+function changeBg(v){bg=v;render();savePage()}
+$('addImage').onclick=()=>$('imageInput').click();
+$('imageInput').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{let im=new Image();im.onload=()=>{imageCache[r.result]=im;snapshot();let w=Math.min(800,im.width),h=Math.min(500,im.height);items.push({type:'image',src:r.result,x:200,y:120,w,h});render();savePage();toast('تصویر روی تخته قرار گرفت')};im.src=r.result};r.readAsDataURL(f);e.target.value=''};
+$('exportPNG').onclick=()=>{render();let a=document.createElement('a');a.download=`andisha-board-page-${page+1}.png`;a.href=canvas.toDataURL('image/png');a.click()};
+$('print').onclick=()=>window.print();
+$('newPage').onclick=()=>{savePage();pages.splice(page+1,0,{items:[],bg:'white'});page++;loadPage()};
+$('duplicate').onclick=()=>{savePage();pages.splice(page+1,0,JSON.parse(JSON.stringify(pages[page])));page++;loadPage()};
+$('deletePage').onclick=()=>{if(pages.length===1){items=[];bg='white';savePage()}else{pages.splice(page,1);page=Math.max(0,page-1);loadPage()}};
+$('prevPage').onclick=()=>{if(page>0){savePage();page--;loadPage()}};
+$('nextPage').onclick=()=>{if(page<pages.length-1){savePage();page++;loadPage()}else{$('newPage').click()}};
+$('saveProject').onclick=()=>{savePage();let data={app:'Andisha Smart Board',version:2,creator:'زهرا صفری‌پور',signature:'zahra.safaripour',pages};let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='andisha-smart-board-project.json';a.click();URL.revokeObjectURL(a.href);toast('پروژه ذخیره شد')};
+$('openProject').onclick=()=>$('projectInput').click();
+$('projectInput').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.pages)throw 0;pages=d.pages;page=0;loadPage();toast('پروژه باز شد')}catch{alert('فایل پروژه معتبر نیست')}};r.readAsText(f);e.target.value=''};
+$('fullBtn').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
+function showModal(title,body,ok){$('modalTitle').textContent=title;$('modalBody').innerHTML=body;$('modal').classList.add('show');syncEitaaBackButton();$('modalOk').onclick=()=>{$('modal').classList.remove('show');syncEitaaBackButton();ok&&ok()};$('modalCancel').onclick=()=>{$('modal').classList.remove('show');syncEitaaBackButton()}}
+$('helpBtn').onclick=()=>showModal('راهنمای تخته اندیشا','<p>۱. ابزار موردنظر را از نوار بالا انتخاب کنید.</p><p>۲. رنگ و ضخامت قلم را تنظیم کنید.</p><p>۳. برای رسم، انگشت یا قلم لمسی را روی تخته بکشید.</p><p>۴. از جعبه ابزار کناری برای ساخت محور، کسر، جدول صدتایی و اشکال استفاده کنید.</p><p>۵. پروژه را با دکمه «ذخیره پروژه» به‌صورت فایل JSON نگه دارید و بعداً باز کنید.</p><p>۶. برای خروجی PDF از گزینه چاپ و سپس Save as PDF مرورگر استفاده کنید.</p><p>۷. ابزار «انتخاب» امکان جابه‌جایی آزاد متن‌ها، شکل‌ها، تصاویر و رسم‌ها را فراهم می‌کند.</p><p><b>نکته:</b> نسخه فعلی به‌صورت محلی در مرورگر اجرا می‌شود؛ همگام‌سازی آنلاین و همکاری هم‌زمان چند نفر هنوز در آن فعال نیست.</p>',()=>{});
+render();updatePages();
+})();
+</script>
+</body></html>
